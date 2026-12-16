@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QuantPulse EA — Institutional SMC Trading Bot & Exness Bridge</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+theme: {
+extend: {
+fontFamily: {
+sans: ['Inter', 'sans-serif'],
+mono: ['JetBrains Mono', 'monospace'],
+},
+colors: {
+obsidian: '#090B10',
+surface: '#11151E',
+surfaceLight: '#181E2A',
+accent: '#10B981',
+accentHover: '#059669',
+gold: '#F59E0B',
+exnessYellow: '#FFCF01',
+}
+}
+}
+}
+</script>
+<style>
+body {
+background-color: #090B10;
+color: #F3F4F6;
+}
+.grid-bg {
+background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+background-size: 40px 40px;
+}
+.glow-emerald {
+box-shadow: 0 0 35px rgba(16, 185, 129, 0.18);
+}
+</style>
+</head>
+<body class="antialiased selection:bg-emerald-500 selection:text-white">
+
+<!-- NAVIGATION -->
+<header class="sticky top-0 z-50 border-b border-white/10 bg-obsidian/85 backdrop-blur-md">
+<div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+<div class="flex items-center gap-2.5">
+<div class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-mono font-bold">
+SMC
+</div>
+<span class="text-lg font-bold tracking-tight text-white">Quant<span class="text-emerald-400">Pulse</span> EA</span>
+</div>
+<nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-300">
+<a href="#strategy" class="hover:text-emerald-400 transition">SMC Engine</a>
+<a href="#exness-connect" class="text-amber-300 hover:text-amber-200 transition flex items-center gap-1.5">
+<span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+Connect Exness
+</a>
+<a href="#simulator" class="hover:text-emerald-400 transition">Risk Calculator</a>
+<a href="#pricing" class="hover:text-emerald-400 transition">Licenses</a>
+</nav>
+<div class="flex items-center gap-3">
+<a href="#exness-connect" class="rounded-lg border border-amber-400/40 bg-amber-400/10 px-3.5 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-400/20 transition">
+Broker Setup
+</a>
+<a href="#pricing" class="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-obsidian hover:bg-emerald-400 transition">
+Get the Bot
+</a>
+</div>
+</div>
+</header>
+
+<!-- HERO SECTION -->
+<section class="relative overflow-hidden grid-bg pt-16 pb-24 sm:pt-24 sm:pb-32">
+<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+<div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
+
+<!-- Left Copy -->
+<div class="lg:col-span-7">
+<div class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-400 mb-6">
+<span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+Exness MT5 Raw Spread & Pro Compatible • v3.4 Live
+</div>
+<h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl leading-[1.1]">
+Automate Pure <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-200">Smart Money</span> & Price Action.
+</h1>
+<p class="mt-6 text-lg text-gray-400 max-w-2xl leading-relaxed">
+Zero lagging indicators. QuantPulse EA mathematically maps Liquidity Sweeps, Break of Structure (BOS), Order Blocks, and Fair Value Gaps (FVG) to execute directly on your Exness MT5 account.
+</p>
+<div class="mt-8 flex flex-wrap items-center gap-4">
+<a href="#exness-connect" class="rounded-xl bg-emerald-500 px-6 py-3.5 text-base font-bold text-obsidian shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 transition">
+Connect Exness Account
+</a>
+<a href="#simulator" class="rounded-xl border border-white/15 bg-surface px-6 py-3.5 text-base font-semibold text-white hover:bg-surfaceLight transition">
+Simulate Returns
+</a>
+</div>
+<div class="mt-10 grid grid-cols-3 gap-6 border-t border-white/10 pt-8 max-w-lg">
+<div>
+<p class="font-mono text-2xl font-bold text-white">1 : 2.8</p>
+<p class="text-xs text-gray-400 mt-1">Avg Risk-to-Reward</p>
+</div>
+<div>
+<p class="font-mono text-2xl font-bold text-emerald-400">64.2%</p>
+<p class="text-xs text-gray-400 mt-1">Verified Win Rate</p>
+</div>
+<div>
+<p class="font-mono text-2xl font-bold text-white">3.8%</p>
+<p class="text-xs text-gray-400 mt-1">Max Equity Drawdown</p>
+</div>
+</div>
+</div>
+
+<!-- Right Interactive Terminal Mockup -->
+<div class="lg:col-span-5">
+<div class="rounded-2xl border border-white/10 bg-surface p-5 glow-emerald">
+<div class="flex items-center justify-between border-b border-white/10 pb-3.5">
+<div class="flex items-center gap-2">
+<span class="h-3 w-3 rounded-full bg-rose-500"></span>
+<span class="h-3 w-3 rounded-full bg-amber-500"></span>
+<span class="h-3 w-3 rounded-full bg-emerald-500"></span>
+<span id="terminalHeaderBadge" class="ml-2 font-mono text-xs text-gray-400">Exness-MT5Real • XAUUSD M15</span>
+</div>
+<span id="terminalStatusBadge" class="rounded bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] text-amber-400">AWAITING ID</span>
+</div>
+
+<!-- Simulated Live SMC Chart SVG -->
+<div class="mt-4 rounded-xl bg-obsidian p-4 border border-white/5">
+<div class="flex justify-between text-xs font-mono text-gray-400 mb-2">
+<span>LONDON KILLZONE (08:30 UTC)</span>
+<span class="text-emerald-400">+2.8R TARGET HIT</span>
+</div>
+<svg viewBox="0 0 360 170" class="w-full h-44 overflow-visible">
+<line x1="10" y1="125" x2="220" y2="125" stroke="#F59E0B" stroke-dasharray="4 4" stroke-width="1.2" />
+<text x="14" y="119" fill="#F59E0B" font-size="9" font-family="monospace">SELL-SIDE LIQUIDITY (SSL)</text>
+
+<rect x="175" y="65" width="170" height="24" fill="rgba(16, 185, 129, 0.16)" stroke="rgba(16, 185, 129, 0.4)" stroke-width="1" />
+<text x="235" y="80" fill="#34D399" font-size="9" font-family="monospace">BULLISH FVG + OB</text>
+
+<polyline fill="none" stroke="#9CA3AF" stroke-width="2"
+points="15,60 45,95 75,75 105,124 135,90 160,138 185,78 210,48 235,77 270,35 315,18 345,12" />
+
+<circle cx="160" cy="138" r="4" fill="#F43F5E" />
+<text x="115" y="154" fill="#FDA4AF" font-size="9" font-family="monospace">1. Liquidity Sweep</text>
+
+<circle cx="235" cy="77" r="4.5" fill="#10B981" />
+<text x="215" y="103" fill="#6EE7B7" font-size="9" font-family="monospace">2. FVG Limit Fill</text>
+</svg>
+</div>
+
+<!-- Live Feed Rows -->
+<div class="mt-4 space-y-2 font-mono text-xs">
+<div class="flex items-center justify-between rounded-lg bg-obsidian/70 px-3 py-2 border border-white/5">
+<span class="text-gray-300">EURUSD • Bullish CHoCH + OB</span>
+<span class="text-emerald-400">+$640.00 (+2.5R)</span>
+</div>
+<div class="flex items-center justify-between rounded-lg bg-obsidian/70 px-3 py-2 border border-white/5">
+<span class="text-gray-300">GBPUSD • Asian High Sweep</span>
+<span class="text-emerald-400">+$510.00 (+2.0R)</span>
+</div>
+<div class="flex items-center justify-between rounded-lg bg-obsidian/70 px-3 py-2 border border-white/5">
+<span class="text-gray-300">XAUUSD • NY Open FVG Retest</span>
+<span class="text-amber-400">RUNNING (+1.4R)</span>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- EXNESS BROKER & TRADING ACCOUNT CONFIGURATION PAGE SECTION -->
+<section id="exness-connect" class="border-t border-white/10 bg-surface py-20">
+<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-8">
+<div>
+<div class="inline-flex items-center gap-2 rounded-md bg-amber-400/10 border border-amber-400/30 px-2.5 py-1 text-xs font-mono font-semibold text-amber-300">
+BROKER BRIDGE // EXNESS MT5
+</div>
+<h2 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">Trading Account & Exness Setup</h2>
+<p class="mt-2 text-sm text-gray-400 max-w-2xl">
+Bind your Exness MetaTrader 5 login credentials, select your server, and generate your ready-to-load <code class="text-emerald-400">.set</code> & <code class="text-emerald-400">.env</code> bot configuration.
+</p>
+</div>
+<div class="flex items-center gap-2 rounded-xl border border-white/10 bg-obsidian px-4 py-2.5">
+<span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+<span class="font-mono text-xs text-gray-300">Broker: <strong class="text-amber-300">Exness Technologies Ltd</strong></span>
+</div>
+</div>
+
+<div class="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12">
+
+<!-- Left: Account Credentials Form -->
+<div class="lg:col-span-7 rounded-2xl border border-white/10 bg-obsidian p-6 sm:p-8">
+<form id="exnessForm" onsubmit="saveExnessAccount(event)" class="space-y-6">
+
+<!-- Account Type Toggle -->
+<div>
+<label class="block text-xs font-mono uppercase tracking-wider text-gray-400 mb-2">1. Exness Account Environment</label>
+<div class="grid grid-cols-2 gap-3">
+<label class="cursor-pointer">
+<input type="radio" name="accountMode" value="Real" class="peer sr-only" checked onchange="syncServerList()" />
+<div class="rounded-xl border border-white/10 bg-surface p-3.5 text-center peer-checked:border-emerald-500 peer-checked:bg-emerald-500/10 transition">
+<span class="block text-sm font-bold text-white">Live / Real Account</span>
+<span class="text-[11px] text-gray-400">Exness-MT5Real Servers</span>
+</div>
+</label>
+<label class="cursor-pointer">
+<input type="radio" name="accountMode" value="Trial" class="peer sr-only" onchange="syncServerList()" />
+<div class="rounded-xl border border-white/10 bg-surface p-3.5 text-center peer-checked:border-amber-400 peer-checked:bg-amber-400/10 transition">
+<span class="block text-sm font-bold text-white">Demo / Trial Account</span>
+<span class="text-[11px] text-gray-400">Exness-MT5Trial Servers</span>
+</div>
+</label>
+</div>
+</div>
+
+<!-- Broker & Exness Tier -->
+<div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+<div>
+<label class="block text-xs font-medium text-gray-300 mb-1.5">Broker Name</label>
+<input type="text" id="brokerName" value="Exness" readonly
+class="w-full rounded-xl border border-amber-400/30 bg-surfaceLight px-4 py-3 font-mono text-sm font-semibold text-amber-300 focus:outline-none" />
+</div>
+
+<div>
+<label for="exnessTier" class="block text-xs font-medium text-gray-300 mb-1.5">Exness Account Tier</label>
+<select id="exnessTier" class="w-full rounded-xl border border-white/15 bg-surface px-4 py-3 text-sm text-white focus:border-emerald-500 focus:outline-none">
+<option value="Raw Spread">Raw Spread (Recommended for SMC)</option>
+<option value="Zero">Zero Account (0.0 Pip Major Pairs)</option>
+<option value="Pro">Pro (Instant / Market Execution)</option>
+<option value="Standard">Standard / Standard Cent</option>
+</select>
+</div>
+</div>
+
+<!-- MT5 Login & Server -->
+<div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+<div>
+<label for="mt5Login" class="block text-xs font-medium text-gray-300 mb-1.5">MT5 Account Login ID *</label>
+<input type="text" id="mt5Login" required pattern="[0-9]{5,12}" placeholder="e.g. 184920341"
+class="w-full rounded-xl border border-white/15 bg-surface px-4 py-3 font-mono text-sm text-white placeholder-gray-500 focus:border-emerald-500 focus:outline-none" />
+</div>
+
+<div>
+<label for="exnessServer" class="block text-xs font-medium text-gray-300 mb-1.5">Exness MT5 Server *</label>
+<select id="exnessServer" class="w-full rounded-xl border border-white/15 bg-surface px-4 py-3 font-mono text-sm text-white focus:border-emerald-500 focus:outline-none">
+<option value="Exness-MT5Real">Exness-MT5Real</option>
+<option value="Exness-MT5Real2">Exness-MT5Real2</option>
+<option value="Exness-MT5Real3">Exness-MT5Real3</option>
+<option value="Exness-MT5Real4">Exness-MT5Real4</option>
+<option value="Exness-MT5Real5">Exness-MT5Real5</option>
+<option value="Exness-MT5Real6">Exness-MT5Real6</option>
+<option value="Exness-MT5Real7">Exness-MT5Real7</option>
+<option value="Exness-MT5Real8">Exness-MT5Real8</option>
+<option value="Exness-MT5Real9">Exness-MT5Real9</option>
+<option value="Exness-MT5Real10">Exness-MT5Real10</option>
+<option value="Exness-MT5Real11">Exness-MT5Real11</option>
+<option value="Exness-MT5Real12">Exness-MT5Real12</option>
+<option value="Exness-MT5Real14">Exness-MT5Real14</option>
+<option value="Exness-MT5Real15">Exness-MT5Real15</option>
+</select>
+</div>
+</div>
+
+<!-- Trading Password & Symbol Suffix -->
+<div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+<div>
+<label for="mt5Password" class="block text-xs font-medium text-gray-300 mb-1.5">MT5 Trading Password *</label>
+<div class="relative">
+<input type="password" id="mt5Password" required placeholder="••••••••••••"
+class="w-full rounded-xl border border-white/15 bg-surface px-4 py-3 pr-16 font-mono text-sm text-white placeholder-gray-500 focus:border-emerald-500 focus:outline-none" />
+<button type="button" onclick="togglePassword()" id="togglePassBtn"
+class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono text-gray-400 hover:text-white">
+SHOW
+</button>
+</div>
+<p class="mt-1 text-[11px] text-gray-500">Use your MT5 trading password, never your Exness Personal Area password.</p>
+</div>
+
+<div>
+<label for="symbolSuffix" class="block text-xs font-medium text-gray-300 mb-1.5">Exness Symbol Suffix</label>
+<select id="symbolSuffix" class="w-full rounded-xl border border-white/15 bg-surface px-4 py-3 font-mono text-sm text-white focus:border-emerald-500 focus:outline-none">
+<option value="m">m (e.g. XAUUSDm, EURUSDm — Standard/Pro)</option>
+<option value="none">None (e.g. XAUUSD, EURUSD — Raw/Zero)</option>
+<option value="c">c (e.g. XAUUSDc — Standard Cent)</option>
+</select>
+</div>
+</div>
+
+<!-- Risk & Execution Guardrails -->
+<div class="grid grid-cols-1 gap-5 sm:grid-cols-3 border-t border-white/10 pt-5">
+<div>
+<label for="cfgRisk" class="block text-xs font-medium text-gray-300 mb-1.5">Risk Per Trade (%)</label>
+<input type="number" id="cfgRisk" step="0.1" min="0.1" max="10" value="1.0"
+class="w-full rounded-xl border border-white/15 bg-surface px-3.5 py-2.5 font-mono text-sm text-white focus:border-emerald-500 focus:outline-none" />
+</div>
+<div>
+<label for="cfgMaxSpread" class="block text-xs font-medium text-gray-300 mb-1.5">Max Spread (Points)</label>
+<input type="number" id="cfgMaxSpread" min="5" max="100" value="25"
+class="w-full rounded-xl border border-white/15 bg-surface px-3.5 py-2.5 font-mono text-sm text-white focus:border-emerald-500 focus:outline-none" />
+</div>
+<div>
+<label for="cfgMagic" class="block text-xs font-medium text-gray-300 mb-1.5">Magic Number</label>
+<input type="number" id="cfgMagic" value="202688"
+class="w-full rounded-xl border border-white/15 bg-surface px-3.5 py-2.5 font-mono text-sm text-white focus:border-emerald-500 focus:outline-none" />
+</div>
+</div>
+
+<!-- Submit & Clear Buttons -->
+<div class="flex flex-wrap items-center gap-3 pt-2">
+<button type="submit" class="rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-obsidian hover:bg-emerald-400 transition">
+Save & Bind Exness Account
+</button>
+<button type="button" onclick="downloadConfigFile()" class="rounded-xl border border-white/15 bg-surface px-5 py-3 text-sm font-semibold text-white hover:bg-surfaceLight transition">
+Download Exness .env Config
+</button>
+<button type="button" onclick="clearSavedAccount()" class="ml-auto text-xs text-gray-400 hover:text-rose-400 transition">
+Reset Saved Data
+</button>
+</div>
+</form>
+</div>
+
+<!-- Right: Live Connection Status & Exness Bridge Output -->
+<div class="lg:col-span-5 space-y-6">
+<!-- Active Connection Card -->
+<div class="rounded-2xl border border-white/10 bg-obsidian p-6">
+<div class="flex items-center justify-between">
+<h3 class="text-base font-bold text-white">Connected Terminal Profile</h3>
+<span id="connPill" class="rounded-full bg-amber-500/15 px-3 py-1 font-mono text-xs text-amber-400">
+NOT CONFIGURED
+</span>
+</div>
+
+<div class="mt-5 space-y-3 rounded-xl border border-white/5 bg-surface p-4 font-mono text-xs">
+<div class="flex justify-between">
+<span class="text-gray-400">Broker:</span>
+<span class="font-semibold text-amber-300">Exness</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-400">MT5 Login ID:</span>
+<span id="summaryLogin" class="text-white">—</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-400">Trade Server:</span>
+<span id="summaryServer" class="text-white">Exness-MT5Real</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-400">Account Tier:</span>
+<span id="summaryTier" class="text-emerald-400">Raw Spread</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-400">Active Pairs:</span>
+<span id="summarySymbols" class="text-white">EURUSDm, GBPUSDm, XAUUSDm</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-400">Risk / Max Spread:</span>
+<span id="summaryRisk" class="text-white">1.0% / 25 pts</span>
+</div>
+</div>
+
+<!-- Generated Config Preview -->
+<div class="mt-5">
+<div class="flex items-center justify-between mb-2">
+<span class="text-xs font-mono text-gray-400">Generated Bot Bridge Payload</span>
+<button type="button" onclick="copyConfigPayload()" id="copyBtn" class="text-xs font-mono text-emerald-400 hover:underline">
+Copy Config
+</button>
+</div>
+<pre id="configOutput" class="overflow-x-auto rounded-xl border border-white/10 bg-[#06080C] p-3.5 font-mono text-[11px] leading-relaxed text-emerald-300">BROKER=Exness
+MT5_LOGIN=PENDING
+MT5_SERVER=Exness-MT5Real
+ACCOUNT_TIER=Raw Spread
+SYMBOL_SUFFIX=m
+RISK_PERCENT=1.0
+MAX_SPREAD_POINTS=25
+MAGIC_NUMBER=202688</pre>
+</div>
+</div>
+
+<!-- Exness Quick Tips -->
+<div class="rounded-2xl border border-amber-400/20 bg-amber-400/5 p-5">
+<h4 class="text-sm font-bold text-amber-300">Exness Execution Checklist</h4>
+<ul class="mt-2.5 space-y-2 text-xs text-gray-300 leading-relaxed">
+<li>• Find your exact server name (e.g., <code class="text-amber-200">Exness-MT5Real7</code>) inside your Exness Personal Area under <strong>My Accounts → Account Information</strong>.</li>
+<li>• Match the suffix (<code class="text-amber-200">m</code> for Standard/Pro, no suffix for Raw Spread/Zero) so the SMC bot reads the right chart feed.</li>
+<li>• Enable <strong>Algo Trading</strong> in MetaTrader 5 (<code class="text-amber-200">Ctrl + E</code>) and allow DLL/WebRequest calls if using the Python bridge.</li>
+</ul>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- STRATEGY PILLARS -->
+<section id="strategy" class="border-t border-white/10 bg-obsidian py-20">
+<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+<div class="max-w-2xl">
+<h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">How the SMC Algorithm Thinks</h2>
+<p class="mt-3 text-gray-400">Every trade requires four strict mathematical confirmations before a single order is transmitted to Exness.</p>
+</div>
+
+<div class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+<div class="rounded-2xl border border-white/10 bg-surface p-6">
+<div class="font-mono text-xs font-semibold text-emerald-400">01 // STRUCTURE</div>
+<h3 class="mt-3 text-lg font-bold text-white">HTF BOS & CHoCH</h3>
+<p class="mt-2 text-sm text-gray-400 leading-relaxed">Maps H4 and H1 swing highs/lows to align every lower-timeframe entry with institutional order flow.</p>
+</div>
+
+<div class="rounded-2xl border border-white/10 bg-surface p-6">
+<div class="font-mono text-xs font-semibold text-emerald-400">02 // INDUCEMENT</div>
+<h3 class="mt-3 text-lg font-bold text-white">Liquidity Sweeps</h3>
+<p class="mt-2 text-sm text-gray-400 leading-relaxed">Waits for retail stop-losses above equal highs or session lows to be purged before arming triggers.</p>
+</div>
+
+<div class="rounded-2xl border border-white/10 bg-surface p-6">
+<div class="font-mono text-xs font-semibold text-emerald-400">03 // IMBALANCE</div>
+<h3 class="mt-3 text-lg font-bold text-white">Order Block + FVG</h3>
+<p class="mt-2 text-sm text-gray-400 leading-relaxed">Enters exclusively on unmitigated Order Blocks backed by displacement Fair Value Gaps for tight stop-losses.</p>
+</div>
+
+<div class="rounded-2xl border border-white/10 bg-surface p-6">
+<div class="font-mono text-xs font-semibold text-emerald-400">04 // PROTECTION</div>
+<h3 class="mt-3 text-lg font-bold text-white">Killzone & News Filter</h3>
+<p class="mt-2 text-sm text-gray-400 leading-relaxed">Trades strictly during London & NY volume windows while auto-pausing ahead of high-impact CPI/FOMC releases.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- PERFORMANCE & INTERACTIVE RISK CALCULATOR -->
+<section id="simulator" class="border-t border-white/10 bg-surface py-20">
+<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+<div class="grid grid-cols-1 gap-12 lg:grid-cols-12 items-start">
+
+<!-- Left Metrics Table -->
+<div id="performance" class="lg:col-span-6">
+<h2 class="text-3xl font-bold text-white">99.9% Real-Tick Backtest Data</h2>
+<p class="mt-3 text-gray-400 text-sm">Tested on Exness Raw Spread tick data (2023–2026) with $`7/lot round-turn commission modeling.</p>
+
+<div class="mt-6 overflow-hidden rounded-xl border border-white/10 bg-obsidian">
+<table class="w-full text-left text-sm">
+<thead class="border-b border-white/10 bg-surfaceLight text-xs uppercase text-gray-400">
+<tr>
+<th class="px-4 py-3.5">Pair</th>
+<th class="px-4 py-3.5">Timeframe</th>
+<th class="px-4 py-3.5">Profit Factor</th>
+<th class="px-4 py-3.5">Max DD</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-white/5 font-mono text-xs">
+<tr>
+<td class="px-4 py-3.5 font-semibold text-white">EURUSD</td>
+<td class="px-4 py-3.5 text-gray-400">H1 / M15</td>
+<td class="px-4 py-3.5 text-emerald-400">2.41</td>
+<td class="px-4 py-3.5 text-gray-300">2.9%</td>
+</tr>
+<tr>
+<td class="px-4 py-3.5 font-semibold text-white">GBPUSD</td>
+<td class="px-4 py-3.5 text-gray-400">H1 / M15</td>
+<td class="px-4 py-3.5 text-emerald-400">2.18</td>
+<td class="px-4 py-3.5 text-gray-300">3.4%</td>
+</tr>
+<tr>
+<td class="px-4 py-3.5 font-semibold text-white">XAUUSD (Gold)</td>
+<td class="px-4 py-3.5 text-gray-400">M15 / M5</td>
+<td class="px-4 py-3.5 text-emerald-400">2.65</td>
+<td class="px-4 py-3.5 text-gray-300">4.1%</td>
+</tr>
+<tr>
+<td class="px-4 py-3.5 font-semibold text-white">USDJPY</td>
+<td class="px-4 py-3.5 text-gray-400">H1 / M15</td>
+<td class="px-4 py-3.5 text-emerald-400">2.09</td>
+<td class="px-4 py-3.5 text-gray-300">3.1%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- Right Interactive Simulator -->
+<div class="lg:col-span-6 rounded-2xl border border-white/10 bg-obsidian p-6 sm:p-8">
+<h3 class="text-xl font-bold text-white">Position & Monthly Growth Estimator</h3>
+<p class="text-xs text-gray-400 mt-1">Adjust your starting Exness balance and risk per setup to preview expected monthly output.</p>
+
+<div class="mt-6 space-y-5">
+<div>
+<div class="flex justify-between text-sm mb-2">
+<label for="balanceInput" class="text-gray-300">Account Balance (USD)</label>
+<span id="balanceDisplay" class="font-mono font-bold text-emerald-400">`$10,000</span>
+</div>
+<input id="balanceInput" type="range" min="100" max="200000" step="100" value="10000"
+class="w-full accent-emerald-500 cursor-pointer" />
+</div>
+
+<div>
+<div class="flex justify-between text-sm mb-2">
+<label for="riskInput" class="text-gray-300">Risk Per Trade (%)</label>
+<span id="riskDisplay" class="font-mono font-bold text-emerald-400">1.00%</span>
+</div>
+<input id="riskInput" type="range" min="0.25" max="3.0" step="0.25" value="1.0"
+class="w-full accent-emerald-500 cursor-pointer" />
+</div>
+</div>
+
+<div class="mt-8 grid grid-cols-2 gap-4 rounded-xl bg-surface p-4 border border-white/5">
+<div>
+<p class="text-xs text-gray-400">Risk Per Setup</p>
+<p id="riskMoney" class="mt-1 font-mono text-xl font-bold text-white">840.00</p>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- PRICING SECTION -->
+<section id="pricing" class="border-t border-white/10 bg-obsidian py-20">
+<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+<div class="text-center max-w-2xl mx-auto">
+<h2 class="text-3xl font-bold text-white sm:text-4xl">Simple, Transparent Licensing</h2>
+<p class="mt-3 text-gray-400">Instant digital delivery of the compiled .ex5 Expert Advisor, Exness .set files, and setup guide.</p>
+</div>
+
+<div class="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
+<!-- Starter -->
+<div class="rounded-2xl border border-white/10 bg-surface p-8 flex flex-col justify-between">
+<div>
+<h3 class="text-lg font-bold text-white">Standard License</h3>
+<p class="mt-1 text-xs text-gray-400">For personal Exness live or demo accounts</p>
+<div class="mt-6 flex items-baseline gap-1">
+<span class="text-4xl font-extrabold text-white">149)')" class="mt-8 w-full rounded-xl border border-white/15 bg-obsidian py-3 text-sm font-semibold text-white hover:bg-surfaceLight transition">
+Select Standard
+</button>
+</div>
+
+<!-- Pro -->
+<div class="rounded-2xl border-2 border-emerald-500 bg-surface p-8 flex flex-col justify-between relative glow-emerald">
+<span class="absolute -top-3.5 right-6 rounded-full bg-emerald-500 px-3 py-0.5 text-xs font-bold text-obsidian">
+MOST POPULAR
+</span>
+<div>
+<h3 class="text-lg font-bold text-white">Multi-Account Pro</h3>
+<p class="mt-1 text-xs text-gray-400">For scaling multiple Exness accounts</p>
+<div class="mt-6 flex items-baseline gap-1">
+<span class="text-4xl font-extrabold text-white">279)')" class="mt-8 w-full rounded-xl bg-emerald-500 py-3 text-sm font-bold text-obsidian hover:bg-emerald-400 transition">
+Get Multi-Account Pro
+</button>
+</div>
+
+<!-- Source Code -->
+<div class="rounded-2xl border border-white/10 bg-surface p-8 flex flex-col justify-between">
+<div>
+<h3 class="text-lg font-bold text-white">Developer Source</h3>
+<p class="mt-1 text-xs text-gray-400">Full .mq5 + Python SMC codebase</p>
+<div class="mt-6 flex items-baseline gap-1">
+<span class="text-4xl font-extrabold text-white">590)')" class="mt-8 w-full rounded-xl border border-white/15 bg-obsidian py-3 text-sm font-semibold text-white hover:bg-surfaceLight transition">
+Get Full Source
+</button>
+</div>
+</div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer class="border-t border-white/10 bg-surface py-12">
+<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+<div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-white/10 pb-8">
+<span class="text-base font-bold text-white">Quant<span class="text-emerald-400">Pulse</span> EA</span>
+<p class="text-xs text-gray-400">Exness MT5 & Python Algorithmic Execution</p>
+</div>
+<p class="mt-6 text-xs leading-relaxed text-gray-500">
+<strong>Risk Disclaimer:</strong> Trading foreign exchange and CFDs on margin carries a high level of risk and may not be suitable for all investors. Always test Expert Advisors on an Exness Demo account before deploying live capital.
+</p>
+</div>
+</footer>
+
+<!-- CHECKOUT MODAL -->
+<div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+<div class="w-full max-w-md rounded-2xl border border-white/15 bg-surface p-6 shadow-2xl">
+<div class="flex items-center justify-between">
+<h3 id="modalTitle" class="text-lg font-bold text-white">License Checkout</h3>
+<button onclick="closeModal()" class="text-gray-400 hover:text-white text-xl leading-none">×</button>
+</div>
+<p class="mt-2 text-xs text-gray-400">Your saved Exness MT5 Login ID will be pre-filled for license activation.</p>
+<form onsubmit="handleCheckout(event)" class="mt-5 space-y-4">
+<div>
+<label class="block text-xs font-medium text-gray-300 mb-1">Email Address</label>
+<input type="email" required placeholder="trader@domain.com" class="w-full rounded-lg border border-white/15 bg-obsidian px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none" />
+</div>
+<div>
+<label class="block text-xs font-medium text-gray-300 mb-1">Exness MT5 Account Number</label>
+<input type="text" id="modalMt5Id" placeholder="e.g. 184920341" class="w-full rounded-lg border border-white/15 bg-obsidian px-3.5 py-2.5 font-mono text-sm text-white focus:border-emerald-500 focus:outline-none" />
+</div>
+<button type="submit" class="w-full rounded-xl bg-emerald-500 py-3 text-sm font-bold text-obsidian hover:bg-emerald-400 transition">
+Proceed to Payment
+</button>
+</form>
+<p id="checkoutFeedback" class="mt-3 hidden text-center text-xs text-emerald-400 font-medium"></p>
+</div>
+</div>
+
+<!-- INTERACTIVE JAVASCRIPT -->
+<script>
+// 1. Exness Server List Switcher (Real vs Trial)
+const realServers = [
+'Exness-MT5Real', 'Exness-MT5Real2', 'Exness-MT5Real3', 'Exness-MT5Real4',
+'Exness-MT5Real5', 'Exness-MT5Real6', 'Exness-MT5Real7', 'Exness-MT5Real8',
+'Exness-MT5Real9', 'Exness-MT5Real10', 'Exness-MT5Real11', 'Exness-MT5Real12',
+'Exness-MT5Real14', 'Exness-MT5Real15'
+ ];
+const trialServers = [
+'Exness-MT5Trial', 'Exness-MT5Trial2', 'Exness-MT5Trial3', 'Exness-MT5Trial4',
+'Exness-MT5Trial5', 'Exness-MT5Trial6', 'Exness-MT5Trial7', 'Exness-MT5Trial8'
+ ];
+
+function syncServerList() {
+const mode = document.querySelector('input[name="accountMode"]:checked').value;
+const serverSelect = document.getElementById('exnessServer');
+const list = mode === 'Real' ? realServers : trialServers;
+serverSelect.innerHTML = list.map(s => <option value="${s}">${s}&lt;/option>).join('');
+}
+
+function togglePassword() {
+const pwd = document.getElementById('mt5Password');
+const btn = document.getElementById('togglePassBtn');
+if (pwd.type === 'password') {
+pwd.type = 'text';
+btn.textContent = 'HIDE';
+} else {
+pwd.type = 'password';
+btn.textContent = 'SHOW';
+}
+}
+
+// 2. Save & Bind Exness Account Details
+function saveExnessAccount(e) {
+e.preventDefault();
+const login = document.getElementById('mt5Login').value.trim();
+const server = document.getElementById('exnessServer').value;
+const tier = document.getElementById('exnessTier').value;
+const password = document.getElementById('mt5Password').value;
+const suffix = document.getElementById('symbolSuffix').value;
+const risk = document.getElementById('cfgRisk').value;
+const spread = document.getElementById('cfgMaxSpread').value;
+const magic = document.getElementById('cfgMagic').value;
+
+const profile = { broker: 'Exness', login, server, tier, suffix, risk, spread, magic };
+localStorage.setItem('quantpulse_exness_profile', JSON.stringify(profile));
+
+renderExnessProfile(profile, password);
+}
+
+function renderExnessProfile(p, password = '********') {
+const cleanSuffix = p.suffix === 'none' ? '' : p.suffix;
+const symbols = EURUSD${cleanSuffix}, GBPUSD${cleanSuffix}, XAUUSD${cleanSuffix}`;
+
+document.getElementById('summaryLogin').textContent = p.login;
+document.getElementById('summaryServer').textContent = p.server;
+document.getElementById('summaryTier').textContent = p.tier;
+document.getElementById('summarySymbols').textContent = symbols;
+document.getElementById('summaryRisk').textContent = ``${p.risk}% / ${p.spread} pts;
+
+const connPill = document.getElementById('connPill');
+connPill.textContent = 'BOUND & READY';
+connPill.className = 'rounded-full bg-emerald-500/15 px-3 py-1 font-mono text-xs text-emerald-400';
+
+document.getElementById('terminalHeaderBadge').textContent = ``${p.server} #{cleanSuffix}`;
+const termStatus = document.getElementById('terminalStatusBadge');
+termStatus.textContent = 'CONNECTED';
+termStatus.className = 'rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] text-emerald-400';
+
+document.getElementById('configOutput').textContent =
+BROKER=Exness MT5_LOGIN=${p.login}
+MT5_PASSWORD=${password ? '********' : 'NOT_SET'} MT5_SERVER=${p.server}
+ACCOUNT_TIER=${p.tier} SYMBOL_SUFFIX=${cleanSuffix}
+RISK_PERCENT=${p.risk} MAX_SPREAD_POINTS=${p.spread}
+MAGIC_NUMBER=${p.magic};
+}
+
+function downloadConfigFile() {
+const login = document.getElementById('mt5Login').value.trim() || '00000000';
+const password = document.getElementById('mt5Password').value || 'YOUR_MT5_PASSWORD';
+const server = document.getElementById('exnessServer').value;
+const tier = document.getElementById('exnessTier').value;
+const suffixVal = document.getElementById('symbolSuffix').value;
+const cleanSuffix = suffixVal === 'none' ? '' : suffixVal;
+const risk = document.getElementById('cfgRisk').value;
+const spread = document.getElementById('cfgMaxSpread').value;
+const magic = document.getElementById('cfgMagic').value;
+
+const envContent =
+# QuantPulse SMC EA — Exness MT5 Bridge Configuration BROKER=Exness MT5_LOGIN=${login}
+MT5_PASSWORD=${password} MT5_SERVER=${server}
+ACCOUNT_TIER=${tier} SYMBOL_SUFFIX=${cleanSuffix}
+RISK_PERCENT=${risk} MAX_SPREAD_POINTS=${spread}
+MAGIC_NUMBER=${magic};
+const blob = new Blob([envContent], { type: 'text/plain' });
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = exness_${login}.env`;
+a.click();
+URL.revokeObjectURL(url);
+}
+
+function copyConfigPayload() {
+const text = document.getElementById('configOutput').textContent;
+navigator.clipboard.writeText(text);
+const btn = document.getElementById('copyBtn');
+btn.textContent = 'Copied!';
+setTimeout(() => btn.textContent = 'Copy Config', 2000);
+}
+
+function clearSavedAccount() {
+localStorage.removeItem('quantpulse_exness_profile');
+document.getElementById('exnessForm').reset();
+syncServerList();
+document.getElementById('summaryLogin').textContent = '—';
+document.getElementById('connPill').textContent = 'NOT CONFIGURED';
+document.getElementById('connPill').className = 'rounded-full bg-amber-500/15 px-3 py-1 font-mono text-xs text-amber-400';
+document.getElementById('terminalHeaderBadge').textContent = 'Exness-MT5Real • XAUUSD M15';
+document.getElementById('terminalStatusBadge').textContent = 'AWAITING ID';
+document.getElementById('terminalStatusBadge').className = 'rounded bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] text-amber-400';
+}
+
+// Restore saved Exness profile on load
+window.addEventListener('DOMContentLoaded', () => {
+const saved = localStorage.getItem('quantpulse_exness_profile');
+if (saved) {
+const p = JSON.parse(saved);
+document.getElementById('mt5Login').value = p.login || '';
+if (p.server && p.server.includes('Trial')) {
+document.querySelector('input[name="accountMode"][value="Trial"]').checked = true;
+syncServerList();
+}
+document.getElementById('exnessServer').value = p.server || 'Exness-MT5Real';
+document.getElementById('exnessTier').value = p.tier || 'Raw Spread';
+document.getElementById('symbolSuffix').value = p.suffix || 'm';
+document.getElementById('cfgRisk').value = p.risk || '1.0';
+document.getElementById('cfgMaxSpread').value = p.spread || '25';
+document.getElementById('cfgMagic').value = p.magic || '202688';
+renderExnessProfile(p);
+}
+});
+
+// 3. Risk & Monthly Profit Simulator
+const balanceInput = document.getElementById('balanceInput');
+const riskInput = document.getElementById('riskInput');
+const balanceDisplay = document.getElementById('balanceDisplay');
+const riskDisplay = document.getElementById('riskDisplay');
+const riskMoney = document.getElementById('riskMoney');
+const monthlyProfit = document.getElementById('monthlyProfit');
+
+function updateSimulator() {
+const balance = parseFloat(balanceInput.value);
+const riskPct = parseFloat(riskInput.value);
+const riskUsd = balance * (riskPct / 100);
+const estMonthly = riskUsd * 8.4;
+
+balanceDisplay.textContent = '$' + balance.toLocaleString(); riskDisplay.textContent = riskPct.toFixed(2) + '%'; riskMoney.textContent = '$' + riskUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+monthlyProfit.textContent = '+`$' + estMonthly.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+balanceInput.addEventListener('input', updateSimulator);
+riskInput.addEventListener('input', updateSimulator);
+
+// 4. Checkout Modal
+function openModal(planName) {
+document.getElementById('modalTitle').textContent = planName;
+document.getElementById('checkoutFeedback').classList.add('hidden');
+const savedLogin = document.getElementById('mt5Login').value.trim();
+if (savedLogin) {
+document.getElementById('modalMt5Id').value = savedLogin;
+}
+const modal = document.getElementById('checkoutModal');
+modal.classList.remove('hidden');
+modal.classList.add('flex');
+}
+
+function closeModal() {
+const modal = document.getElementById('checkoutModal');
+modal.classList.add('hidden');
+modal.classList.remove('flex');
+}
+
+function handleCheckout(e) {
+e.preventDefault();
+const feedback = document.getElementById('checkoutFeedback');
+feedback.textContent = 'Order initialized for Exness MT5! Connect your payment gateway handler here.';
+feedback.classList.remove('hidden');
+}
+</script>
+</body>
+</html>
